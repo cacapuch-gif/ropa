@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Inventario de Ropa</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+
+    .box {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      width: 380px;
+      margin-bottom: 20px;
+    }
+
+    input, textarea, button {
+      width: 100%;
+      padding: 8px;
+      margin-top: 6px;
+      resize: none;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .eliminar {
+      background: #dc3545;
+      margin-top: 10px;
+    }
+
+    .eliminar:hover {
+      background: #a71d2a;
+    }
+
+    #resultado {
+      margin-top: 10px;
+      font-weight: bold;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="box">
+    <h2>📦 Registrar Ropa</h2>
+
+    <input type="text" id="barcode" placeholder="Código de barras">
+    <input type="text" id="codMadre" placeholder="Código madre">
+    <input type="text" id="descripcion" placeholder="Descripción de la ropa">
+    <input type="number" id="cantidad" placeholder="Cantidad">
+    <input type="number" id="faltante" placeholder="Ropa faltante">
+    <textarea id="motivo" placeholder="Motivo por el cual falta la ropa"></textarea>
+
+    <button onclick="registrar()">Registrar</button>
+  </div>
+
+  <div class="box">
+    <h2>🔍 Buscar por Código de Barras</h2>
+
+    <input type="text" id="buscarBarcode" placeholder="Código de barras">
+    <button onclick="buscar()">Buscar</button>
+
+    <div id="resultado"></div>
+  </div>
+
+  <script>
+    let codigoActual = "";
+
+    function registrar() {
+      let barcode = document.getElementById("barcode").value;
+      let codMadre = document.getElementById("codMadre").value;
+      let descripcion = document.getElementById("descripcion").value;
+      let cantidad = document.getElementById("cantidad").value;
+      let faltante = document.getElementById("faltante").value;
+      let motivo = document.getElementById("motivo").value;
+
+      if (!barcode || !codMadre || !descripcion || !cantidad || !faltante || !motivo) {
+        alert("Completa todos los campos");
+        return;
+      }
+
+      let ropa = {
+        codigoMadre: codMadre,
+        descripcion: descripcion,
+        cantidad: cantidad,
+        faltante: faltante,
+        motivo: motivo
+      };
+
+      localStorage.setItem(barcode, JSON.stringify(ropa));
+      alert("✅ Producto registrado");
+
+      document.getElementById("barcode").value = "";
+      document.getElementById("codMadre").value = "";
+      document.getElementById("descripcion").value = "";
+      document.getElementById("cantidad").value = "";
+      document.getElementById("faltante").value = "";
+      document.getElementById("motivo").value = "";
+    }
+
+    function buscar() {
+      let barcode = document.getElementById("buscarBarcode").value;
+      let dato = localStorage.getItem(barcode);
+      let resultado = document.getElementById("resultado");
+
+      if (dato === null) {
+        resultado.innerHTML = "❌ Producto no encontrado";
+        codigoActual = "";
+      } else {
+        let ropa = JSON.parse(dato);
+        codigoActual = barcode;
+
+        resultado.innerHTML =
+          `Código madre: ${ropa.codigoMadre}
+Descripción: ${ropa.descripcion}
+Cantidad actual: ${ropa.cantidad}
+Ropa faltante: ${ropa.faltante}
+Motivo: ${ropa.motivo}
+
+<button class="eliminar" onclick="eliminar()">🗑 Eliminar producto</button>`;
+      }
+    }
+
+    function eliminar() {
+      if (codigoActual === "") return;
+
+      let confirmar = confirm("¿Seguro que deseas eliminar este producto?");
+      if (confirmar) {
+        localStorage.removeItem(codigoActual);
+        document.getElementById("resultado").innerHTML = "🗑 Producto eliminado";
+        document.getElementById("buscarBarcode").value = "";
+        codigoActual = "";
+      }
+    }
+  </script>
+
+</body>
+</html>
